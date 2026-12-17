@@ -10383,6 +10383,7 @@ codeunit 99001599 "LSC POS Transaction Impl" implements "LSC IPOSLookup", "LSC I
         PosFunc.PosTransDiscFlush;
         POSTransactionEvents.OnBeforeProcessRefundSelection(REC, IsHandled);
         POSTransactionEvents.OnBeforeProcessRefundSelection2(REC, RefundTransaction, IsHandled);
+
         if IsHandled then
             exit;
         if TmpCode = '' then begin //NO LINES SELECTED IN REFUND LOOKUP
