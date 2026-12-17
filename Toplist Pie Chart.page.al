@@ -109,6 +109,7 @@ page 10000713 "LSC Toplist Pie Chart"
         MaxColumns: Integer;
         EndLoop: Boolean;
         Handled: Boolean;
+        HandledFillAmount: Boolean;
     begin
         MaxColumns := 5;
         OnBeforeUpdateData(MaxColumns);
@@ -136,8 +137,11 @@ page 10000713 "LSC Toplist Pie Chart"
                         tmpAmount := ToplistTmp."Qty.";
                     'Profit':
                         tmpAmount := ToplistTmp.Profit;
-                    else
-                        tmpAmount := ToplistTmp.Amount;
+                    else begin
+                        OnFillTmpAmount(ToplistTmp, tmpAmount, HandledFillAmount);
+                        if not HandledFillAmount then
+                            tmpAmount := ToplistTmp.Amount;
+                    end;
                 end;
                 Rec.SetValueByIndex(i, j, tmpAmount);
                 j += 1;
@@ -150,6 +154,9 @@ page 10000713 "LSC Toplist Pie Chart"
 
         if Abs(TotalSales - TotalSalesDisplayed) > 1 then begin
             OnBeforeAddColumnOTHER(TotalSales, TotalSalesDisplayed, Handled);
+
+            OnBeforeAddColumnOTHER2(TopListTmp, TotalSales, TotalSalesDisplayed, Handled);
+
             if not Handled then begin
                 Rec.AddColumn(Text002);
                 Rec.SetValueByIndex(i, j, TotalSales - TotalSalesDisplayed);
@@ -168,7 +175,17 @@ page 10000713 "LSC Toplist Pie Chart"
     end;
 
     [IntegrationEvent(false, false)]
+    local procedure OnBeforeAddColumnOTHER2(var Toplist: Record "LSC Toplist Work Table" temporary; var TotalSales: Decimal; var TotalSalesDisplayed: Decimal; var Handled: Boolean)
+    begin
+    end;
+
+    [IntegrationEvent(false, false)]
     local procedure OnLoadDataCustomAmount(Currentkey: Text; Toplist: Record "LSC Toplist Work Table"; var TotalSales: Decimal; var Handled: Boolean)
+    begin
+    end;
+
+    [IntegrationEvent(false, false)]
+    local procedure OnFillTmpAmount(Toplist: Record "LSC Toplist Work Table"; var Amount: Decimal; var Handled: Boolean)
     begin
     end;
 }

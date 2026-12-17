@@ -1700,6 +1700,11 @@ codeunit 99001574 "LSC POS Transaction Events"
     end;
 
     [IntegrationEvent(false, false)]
+    internal procedure OnBeforeProcessRefundSelection2(REC: Record "LSC POS Transaction"; RefundTransaction: Record "LSC Transaction Header"; var IsHandled: Boolean)
+    begin
+    end;
+
+    [IntegrationEvent(false, false)]
     internal procedure OnBeforeTestVoidCardEntryProcessRefundSelection(var IsHandled: Boolean)
     begin
     end;

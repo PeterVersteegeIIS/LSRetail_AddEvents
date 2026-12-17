@@ -156,7 +156,10 @@ codeunit 10012718 "LSC POS Controller" implements "LSC IEPOSController", "LSC IP
         if not PosSession.Terminal."Dual Disp. Enabled" then
             exit;
 
-        PanelIDFilter := StrSubstNo('%1|%2|%3', Format("LSC POS Panel ID"::"#DD-OFFLINE"), Format("LSC POS Panel ID"::"#DD-SALES"), Format("LSC POS Panel ID"::"#DD-PAYMENT"));
+        OnBeforeLoad(PanelIDFilter);
+
+        if PanelIDFilter = '' then
+            PanelIDFilter := StrSubstNo('%1|%2|%3', Format("LSC POS Panel ID"::"#DD-OFFLINE"), Format("LSC POS Panel ID"::"#DD-SALES"), Format("LSC POS Panel ID"::"#DD-PAYMENT"));
         InterfaceProfileIDFilter := Format("LSC POS Profile ID"::DefaultInterface);
         InterfaceProfileID := PosSession.Terminal."Dual Disp. Interface Profile";
         if not (PosSession.Store."Interface Profile" in ['', Format("LSC POS Profile ID"::DefaultInterface)]) then
@@ -4219,5 +4222,11 @@ codeunit 10012718 "LSC POS Controller" implements "LSC IEPOSController", "LSC IP
     local procedure OnAfterNotGetInitialized()
     begin
     end;
+
+    [IntegrationEvent(true, false)]
+    local procedure OnBeforeLoad(var PanelIDFilter: Text)
+    begin
+    end;
+
 }
 

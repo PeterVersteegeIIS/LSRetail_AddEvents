@@ -267,12 +267,17 @@ codeunit 99001457 "LSC Statement-Post" implements "LSC IStatementPostController"
                         end;
                     end;
 
+                    OnBeforeAmountToBeRefunded(Transaction, Rec."Posting No.", PostingBuffer);
+
                     if TransactionStatus."Customer Order ID" <> '' then
                         PostCOAmountToBeRefunded(Rec."Posting No.");
 
                     DocumentNo := CreateDocNo(Transaction."Store No.",
                       Transaction."POS Terminal No.",
                       Transaction."Transaction No.");
+
+                    OnStatementRunOnBeforePostToCustomer(Transaction, DocumentNo, PostingBuffer);
+
                     PostToCustomer(DocumentNo);
                 end else begin
                     TransSalesEntry.SetRange("Store No.", Transaction."Store No.");
@@ -303,6 +308,8 @@ codeunit 99001457 "LSC Statement-Post" implements "LSC IStatementPostController"
 
                     if TransactionStatus."Customer Order ID" <> '' then
                         PostCOAmountToBeRefunded(Rec."Posting No.");
+
+                    OnStatementRunOnBeforePostNegAdj(Transction, Rec."Posting No.");
 
                     if Transaction."Transaction Type" = Transaction."Transaction Type"::NegAdj then begin
                         TransInventoryEntry.SetRange("Store No.", Transaction."Store No.");
@@ -5407,6 +5414,7 @@ codeunit 99001457 "LSC Statement-Post" implements "LSC IStatementPostController"
     begin
     end;
 
+
     [IntegrationEvent(false, false)]
     local procedure OnBeforePostToCustomer(var Statement: Record "LSC Statement"; var TransactionHeader: Record "LSC Transaction Header"; var IsHandled: Boolean)
     begin
@@ -6284,6 +6292,21 @@ codeunit 99001457 "LSC Statement-Post" implements "LSC IStatementPostController"
     begin
     end;
 
+    [IntegrationEvent(false, false)]
+    local procedure OnBeforeAmountToBeRefunded(var Transaction: Record "LSC Transaction Header"; DocumentNo: Code[20]; PostingBuffer: array[2] of Record "LSC Ledger Posting Buffer" temporary;)
+    begin
+    end;
+
+    [IntegrationEvent(false, false)]
+    local procedure OnStatementRunOnBeforePostToCustomer(var Transaction: Record "LSC Transaction Header"; DocumentNo: Code[20]; PostingBuffer: array[2] of Record "LSC Ledger Posting Buffer" temporary;)
+    begin
+    end;
+
+    [IntegrationEvent(false, false)]
+    local procedure OnStatementRunOnBeforePostNegAdj(var Transaction: Record "LSC Transaction Header"; DocumentNo: Code[20])
+    begin
+    end;
+
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Item Jnl.-Check Line", OnBeforeCheckDimensions, '', true, false)]
     local procedure UsePreviouslyAssignedDimensionFromStatementPostingOnBeforeCheckDimensions(var ItemJournalLine: Record "Item Journal Line"; CalledFromAdjustment: Boolean; var IsHandled: Boolean)
     var
@@ -6293,4 +6316,6 @@ codeunit 99001457 "LSC Statement-Post" implements "LSC IStatementPostController"
         if RetailSetup."Source Code" = ItemJournalLine."Source Code" then
             IsHandled := true;
     end;
+
+
 }

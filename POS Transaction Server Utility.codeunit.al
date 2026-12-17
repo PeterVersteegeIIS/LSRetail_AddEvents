@@ -61,6 +61,7 @@ codeunit 99008909 "LSC POS Trans. Server Utility" implements "LSC IPOSTransactio
         tmpError: Text;
         MsgTxt: Text[30];
         ErrorText: Text;
+        IsHandled: Boolean;
         ResponseCode: Code[30];
         SenderDistLoc: Code[10];
         ReceiverDistLoc: Code[10];
@@ -73,6 +74,10 @@ codeunit 99008909 "LSC POS Trans. Server Utility" implements "LSC IPOSTransactio
             exit(false);
 
         OnBeforePOSTransServerUtilSendTransaction(PosFuncProfile);
+
+        OnBeforeSendTransaction(PosFuncProfile, Trans, VoidTrans, IsHandled);
+        if IsHandled then
+            exit(true);
 
         if PosFuncProfile."TS Send Transactions" then begin
             SendTransactionHeaderUtils.SetPosFunctionalityProfile(PosFuncProfile."Profile ID");
@@ -2116,6 +2121,8 @@ codeunit 99008909 "LSC POS Trans. Server Utility" implements "LSC IPOSTransactio
         SendOk: Boolean;
         _DeleteTxt1: Label 'Deleting';
     begin
+        OnBeforeFindRetryAction(RetryAction);
+
         RetryAction.SetRange("Created by Store No.", Globals.StoreNo);
         RetryAction.SetRange("Created by POS Terminal No.", Globals.TerminalNo);
         RetryAction.SetRange(Table, Database::"LSC Member Process Order Entry");
@@ -2737,7 +2744,17 @@ codeunit 99008909 "LSC POS Trans. Server Utility" implements "LSC IPOSTransactio
     end;
 
     [IntegrationEvent(false, false)]
+    local procedure OnBeforeSendTransaction(POSFuncProfile: Record "LSC POS Func. Profile"; var Trans: Record "LSC Transaction Header"; VoidTrans: Record "LSC Transaction Header"; var IsHandled: Boolean)
+    begin
+    end;
+
+    [IntegrationEvent(false, false)]
     internal procedure OnBeforeSendUnsentTables(MaxNoOfRecords: Integer; AllTrans: Boolean; var IsHandled: Boolean)
+    begin
+    end;
+
+    [IntegrationEvent(false, false)]
+    local procedure OnBeforeFindRetryAction(var RetryAction: Record "LSC Trans. Server Work Table")
     begin
     end;
 
